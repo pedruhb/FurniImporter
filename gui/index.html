@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>PHB Furniture Importer v1</title>
+    <link href="css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    <link href="css/snackbar.min.css" rel="stylesheet">
+    <link href="css/all.min.css" rel="stylesheet">
+
+    <style>
+        .furni {
+            background-color: white;
+            margin: 4px;
+            border-radius: 5px;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .furni>img {
+            margin-right: 10px
+        }
+
+        .type_title {
+            display: inline;
+        }
+
+        .buttonspage {
+            margin: 30px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .cart {
+            position: fixed;
+            width: 53px;
+            height: 53px;
+            bottom: 40px;
+            right: 40px;
+            border-radius: 50px;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .cartbadge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            font-size: 21px;
+            color: white;
+        }
+
+        body::-webkit-scrollbar {
+            width: 1em;
+        }
+
+        body::-webkit-scrollbar-track {
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+        }
+
+        body::-webkit-scrollbar-thumb {
+            background-color: darkgrey;
+            outline: 1px solid slategrey;
+        }
+
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        img {
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+        }
+
+        textarea {
+            width: 100%;
+            height: 260px;
+            font-size: 11px;
+            margin-top: 0px;
+            margin-bottom: 0px;
+            height: 419px;
+            color: black;
+        }
+
+        .col-1 {
+            max-width: 50px !important;
+        }
+
+        .modal {
+            text-align: initial;
+        }
+
+        .masthead-brand,
+        .cover-heading,
+        .loadingscreen,
+        label,
+        p {
+            color: white !important;
+            font-family: MontserratRegular;
+        }
+
+        .col-form-label {
+            color: black !important;
+        }
+    </style>
+</head>
+
+<br>
+
+<body class="text-center">
+
+    <div class="cover-container d-flex h-100 p-3 mx-auto flex-column">
+        <header class="masthead mb-auto">
+            <div class="inner">
+                <h3 class="masthead-brand" title="Powered by PHB" data-toggle="tooltip" data-placement="top">
+                    FurnitureImporter</h3>
+                <nav class="nav nav-masthead justify-content-center">
+                    <a class="nav-link active roombutton" href="#">Room</a>
+                    <a class="nav-link wallbutton" href="#">Wall</a>
+                    <a class="nav-link logsbutton" href="#">Log's</a>
+                    <a class="nav-link settingsbutton" href="#">Settings</a>
+                    <a class="nav-link aboutbutton" href="#">About</a>
+                </nav>
+            </div>
+        </header>
+
+        <div class="tab-content" id="pills-tabContent">
+
+            <main role="main" class="inner cover loadingscreen">
+                <h1 class="cover-heading error_text" style="margin-top: 50px"></h1>
+                <p class="lead"><i class="fas fa-spinner fa-pulse fa-6x"></i></p>
+            </main>
+
+            <main role="main" class="inner cover errorscreen">
+                <p class="lead"><i class="fas fa-exclamation-circle fa-pulse fa-6x"></i></p>
+                <p class="errorText"></p>
+            </main>
+
+            <main role="main" class="inner cover room_tab">
+                <div class="type_title">
+                    <h1 class="cover-heading" style="margin-top: 20px">Room Items</h1>
+                </div>
+                <div class="row" id="room_furnis"></div>
+            </main>
+
+            <main role="main" class="inner cover wall_tab">
+                <div class="type_title">
+                    <h1 class="cover-heading" style="margin-top: 20px">Wall Items</h1>
+                </div>
+                <div class="row" id="wall_furnis"></div>
+            </main>
+
+            <main role="main" class="inner cover logs_tab">
+                <h1 class="cover-heading">Log's</h1>
+                <p class="lead"><textarea disabled></textarea></p>
+                <p class="lead">
+                    <a href="#" class="btn btn-lg btn-secondary" onclick="clearLogs()">Clear Log's</a>
+                </p>
+            </main>
+
+            <main role="main" class="inner cover settings_tab">
+                <h1 class="cover-heading">Settings</h1>
+                <br>
+                <form>
+                    <div class="form-group">
+                        <label>Furnidata.xml URL</label>
+                        <input type="text" class="form-control" id="url_furnidata_xml">
+                    </div>
+                    <div class="form-group">
+                        <label>Furnidata.json URL</label>
+                        <input type="text" class="form-control" id="url_furnidata_json">
+                    </div>
+                    <div class="form-group">
+                        <label>SWF Furni URL</label>
+                        <input type="text" class="form-control" id="url_swf">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Icon Furni URL</label>
+                        <input type="text" class="form-control" id="url_icon">
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label>Furnidata.xml path</label>
+                        <input type="text" class="form-control" id="path_furnidata_xml">
+                    </div>
+                    <div class="form-group">
+                        <label>Furnidata.json path</label>
+                        <input type="text" class="form-control" id="path_furnidata_json">
+                    </div>
+                    <div class="form-group">
+                        <label>Furni Swf Path</label>
+                        <input type="text" class="form-control" id="path_furni_swf">
+                    </div>
+                    <div class="form-group">
+                        <label>Furni Icon Path</label>
+                        <input type="text" class="form-control" id="path_furni_icon">
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label>MySQL Host</label>
+                        <input type="text" class="form-control" id="mysql_host">
+                    </div>
+                    <div class="form-group">
+                        <label>MySQL Port</label>
+                        <input type="number" class="form-control" id="mysql_port" placeholder="Default: 3306">
+                    </div>
+                    <div class="form-group">
+                        <label>MySQL User</label>
+                        <input type="text" class="form-control" id="mysql_user">
+                    </div>
+                    <div class="form-group">
+                        <label>MySQL Password</label>
+                        <input type="text" class="form-control" id="mysql_pass">
+                    </div>
+                    <div class="form-group">
+                        <label>MySQL Database</label>
+                        <input type="text" class="form-control" id="mysql_database">
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label>SQL catalog_pages</label>
+                        <input type="text" class="form-control" id="sql_catalog_pages" placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>SQL catalog_items</label>
+                        <input type="text" class="form-control" id="sql_catalog_items" placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>SQL items_base</label>
+                        <input type="text" class="form-control" id="sql_items_base" placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>SQL items_base sprite_id update id</label>
+                        <input type="text" class="form-control" id="sql_sprite_id" placeholder="name@example.com">
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label>Max items per page</label>
+                        <input type="number" class="form-control" id="max_items" placeholder="Default: 500">
+                    </div>
+                    <div class="form-group">
+                        <label>Get furnis from</label>
+                        <select class="form-control" id="get_from">
+                            <option value="xml">Furnidata.xml</option>
+                            <option value="json">Furnidata.json</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Debug (devTools)</label>
+                        <select class="form-control" id="debug">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                </form>
+                <p class="lead">
+                    <button type="button" onclick="saveSettings()" class="btn btn-lg btn-secondary">Save
+                        Settings</button>
+                    <button type="button" onclick="resetSettings()" class="btn btn-lg btn-secondary">Reset
+                        Settings</button>
+                </p>
+            </main>
+
+            <main role="main" class="inner cover about_tab">
+                <h1 class="cover-heading">Powered by PHB</h1>
+                <p class="lead">https://github.com/pedruhb</p>
+                <p class="lead">https://phb.services/</p>
+            </main>
+
+        </div>
+
+        <footer class="mastfoot mt-auto pagebutton">
+
+            <a class="cart" onclick="openCart()" title="Open Cart" data-toggle="tooltip" data-placement="top">
+                <span class="cartbadge"></span>
+                <i class="fas fa-shopping-cart"></i>
+            </a>
+
+            <div class="inner buttonspage">
+                <i class="fas fa-arrow-circle-left fa-2x" title="Return Page" data-toggle="tooltip" data-placement="top"
+                    onclick="returnPage()"></i>
+                <i class="fas fa-arrow-circle-right fa-2x" title="Next Page" data-toggle="tooltip" data-placement="top"
+                    onclick="nextPage()"></i>
+            </div>
+            <p class="roompage"></p>
+            <p class="wallpage"></p>
+        </footer>
+
+        <footer class="mastfoot mt-auto">
+            <div class="inner">
+
+            </div>
+        </footer>
+
+    </div>
+
+    <div class="modal fade" id="cartModal" tabindex="-1" role="dialog" aria-labelledby="cartModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cartModalLabel" style="color: #1a1a1a;">My Furni Cart</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <br>
+                <h5 class="text-center">Room</h5>
+                <div class="modal-body roomcartItems"></div>
+                <h5 class="text-center">Wall</h5>
+                <div class="modal-body wallcartItems"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="clearCart()">Clear
+                        Cart</button>
+                    <button type="button" class="btn btn-primary" onclick="selectImportPage()">Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cartModalLabel" style="color: #1a1a1a;">Import furnis</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <br>
+                <h5 class="import_text text-center"></h5>
+                <div class="modal-body">
+                    <form>
+                        <div class="form-group">
+                            <label class="col-form-label">Furni location</label>
+                            <select id="location" class="form-control">
+                                <option value="new">New catalog page</option>
+                                <option value="existing">Select existing page</option>
+                            </select>
+                        </div>
+                        <div class="form-group pagenameinput">
+                            <label class="col-form-label">Page Name</label>
+                            <input type="text" class="form-control" id="newPageName">
+                        </div>
+                        <div class="form-group">
+                            <label class="col-form-label selectPageText">Select parent page</label>
+                            <select id="selected_page" class="form-control">
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="startImport()">Import</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="importingModal" tabindex="-1" role="dialog" aria-labelledby="importingModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cartModalLabel" style="color: #1a1a1a;">Importing furnis</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <br>
+                <div class="modal-body">
+                    <h5 class="text-center importingaction1"></h5>
+                    <img class="furnipreview">
+                    <h5 class="text-center importingaction2"></h5>
+                    <h5 class="text-center importingaction3"></h5>
+                </div>
+                <div class="modal-footer">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="errorModal" tabindex="-1" role="dialog" aria-labelledby="errorModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cartModalLabel" style="color: #1a1a1a;">Error</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <br>
+                <div class="modal-body">
+                    <h4 class="text-center errortext1"></h4>
+                    <h4 class="text-center" style="margin: 20px;"><i class="fas fa-exclamation-circle fa-3x"
+                            style="color: #9f0808;"></i></h4>
+                    <h4 class="text-center errortext2"></h4>
+                </div>
+                <div class="modal-footer">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>window.$ = window.jQuery = require('./js/jquery-3.6.0.min.js');</script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/snackbar.min.js"></script>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        var selectedPage = "room";
+        var cart = {
+            room: [],
+            wall: []
+        };
+        var configuration = {};
+        var maxPagesRoom = maxPagesWall = 0
+        var currentPageRoom = currentPageWall = 1;
+
+        const removeItem = (items, i) => items.slice(0, i - 1).concat(items.slice(i, items.length));
+
+        ipcRenderer.on("setPagesAmount", (event, room, wall) => {
+            maxPagesRoom = room;
+            maxPagesWall = wall;
+            $(".roompage").html(`Page 1 from ${maxPagesRoom}`);
+            $(".wallpage").html(`Page 1 from ${maxPagesWall}`);
+        });
+
+        ipcRenderer.on("critical_error", (event, title, desc) => {
+            $(".errorText").html(title + desc);
+            $(".errorscreen").show();
+        });
+
+        ipcRenderer.on("addRoomItem", (event, item) => {
+            div = $('<div>').prop({ className: 'col-1 furni', title: item.classname });
+            div.attr('data-toggle', 'tooltip');
+            div.attr('data-placement', 'top');
+            div.html($("<img>").prop({ src: String(configuration.url.icon).replace("%classname%", String(item.classname).replace("*", "_").replace(".", "_")).replace("%revision%", item.revision) }))
+            $("#room_furnis").append(div);
+            div.on("click", () => {
+                if (cart.room.find(element => element == item)) {
+                    Snackbar.show({ text: `The item ${item.classname} its already in your cart` });
+                } else {
+                    cart.room.push(item);
+                    Snackbar.show({ text: `The item ${item.classname} has been added to your cart` });
+                    updateCartButton();
+                }
+            });
+            div.tooltip();
+        });
+
+        ipcRenderer.on("addWallItem", (event, item) => {
+            div = $('<div>').prop({ className: 'col-1 furni', title: item.classname });
+            div.attr('data-toggle', 'tooltip');
+            div.attr('data-placement', 'top');
+            div.html($("<img>").prop({ src: String(configuration.url.icon).replace("%classname%", String(item.classname).replace("*", "_").replace(".", "_")).replace("%revision%", item.revision) }))
+            $("#wall_furnis").append(div);
+            div.on("click", () => {
+                if (cart.wall.find(element => element == item)) {
+                    Snackbar.show({ text: `The item ${item.classname} its already in your cart` });
+                } else {
+                    cart.wall.push(item);
+                    Snackbar.show({ text: `The item ${item.classname} has been added to your cart` });
+                    updateCartButton();
+                }
+            });
+            div.tooltip();
+        });
+
+        function updateCartButton() {
+            totalCart = cart.room.length + cart.wall.length;
+            if (totalCart > 0) {
+                $(".cart").show();
+                $(".cartbadge").html(totalCart);
+            } else {
+                $(".cart").hide();
+                $("#cartModal").modal("hide");
+            }
+        }
+
+        function openCart() {
+            $(".roomcartItems").html("");
+            $(".wallcartItems").html("");
+
+            for (i = 0; i < cart.room.length; i++) {
+                div = $('<div>').prop({ className: 'alert alert-secondary alert-dismissible fade show' });
+                div.html($("<img>").prop({ src: String(configuration.url.icon).replace("%classname%", String(cart.room[i].classname).replace("*", "_").replace(".", "_")).replace("%revision%", cart.room[i].revision) }))
+                div.append(cart.room[i].classname);
+                button = $("<button>").prop({ className: "close" });
+                button.attr("type", "button");
+                button.attr("data-dismiss", "alert");
+                button.attr("aria-label", "Remove");
+                button.attr("index", i);
+                button.html(`<span aria-hidden="true">&times;</span>`);
+                button.on("click", function () {
+                    cart.room.splice(this.getAttribute('index'), 1);
+                    updateCartButton();
+                    openCart();
+                })
+                div.append(button);
+                $(".roomcartItems").append(div);
+            }
+
+            for (i = 0; i < cart.wall.length; i++) {
+                div = $('<div>').prop({ className: 'alert alert-secondary alert-dismissible fade show' });
+                div.html($("<img>").prop({ src: String(configuration.url.icon).replace("%classname%", String(cart.wall[i].classname).replace("*", "_").replace(".", "_")).replace("%revision%", cart.wall[i].revision) }))
+                div.append(cart.wall[i].classname);
+                button = $("<button>").prop({ className: "close" });
+                button.attr("type", "button");
+                button.attr("data-dismiss", "alert");
+                button.attr("aria-label", "Remove");
+                button.attr("index", i);
+                button.html(`<span aria-hidden="true">&times;</span>`);
+                button.on("click", function () {
+                    cart.wall.splice(this.getAttribute('index'), 1);
+                    updateCartButton();
+                    openCart();
+                })
+                div.append(button);
+                $(".wallcartItems").append(div);
+            }
+
+            $("#cartModal").modal("show");
+        }
+
+        function clearCart() {
+            cart = {
+                room: [],
+                wall: []
+            }
+            updateCartButton();
+        }
+
+        ipcRenderer.on("loadLogs", (event, log) => {
+            $("textarea").val(log);
+            $("textarea").scrollTop($('textarea')[0].scrollHeight);
+        });
+
+        function clearLogs() {
+            ipcRenderer.send("clearLogs");
+            $("textarea").val("");
+        }
+
+        ipcRenderer.on("setLoaded", (event) => {
+            $("nav").show();
+            $(".loadingscreen").hide();
+            $(".pagebutton").show();
+            if (selectedPage == "room")
+                $(".room_tab").show();
+            else
+                $(".wall_tab").show();
+        });
+
+        ipcRenderer.on("setLoading", (event) => {
+            $("nav").hide();
+            $(".loadingscreen").show();
+            $(".pagebutton").hide();
+        });
+
+        function resetSettings() {
+            ipcRenderer.on("resetSettings");
+        }
+
+        function saveSettings() {
+            configuration.url.furnidata_xml = $("#url_furnidata_xml").val();
+            configuration.url.furnidata_json = $("#url_furnidata_json").val();
+            configuration.url.icon = $("#url_icon").val();
+            configuration.url.swf = $("#url_swf").val();
+            //configuration.url.nitro = $("#url_swf").val();
+            configuration.mysql.host = $("#mysql_host").val();
+            configuration.mysql.port = $("#mysql_port").val();
+            configuration.mysql.user = $("#mysql_user").val();
+            configuration.mysql.pass = $("#mysql_pass").val();
+            configuration.mysql.database = $("#mysql_database").val();
+            configuration.path.furnidata_json = $("#path_furnidata_json").val();
+            configuration.path.furnidata_xml = $("#path_furnidata_xml").val();
+            configuration.path.icon = $("#path_furni_icon").val();
+            //configuration.path.nitro = $("#path_furni_nitro").val();
+            configuration.path.swf = $("#path_furni_swf").val();
+            configuration.sql.catalog_items = $("#sql_catalog_items").val();
+            configuration.sql.catalog_pages = $("#sql_catalog_pages").val();
+            configuration.sql.items_base = $("#sql_items_base").val();
+            configuration.sql.sprite_id = $("#sql_sprite_id").val();
+            configuration.max_items_per_page = $("#max_items").val();
+            configuration.get_from = $("#get_from").val();
+            configuration.debug = ($("#debug").val() === "true");
+            ipcRenderer.send("saveSettings", configuration);
+            Snackbar.show({ text: `Configuration saved! Restart the app!` });
+        }
+
+        ipcRenderer.on("setSettings", (event, config) => {
+            configuration = config;
+            $("#url_furnidata_xml").val(config.url.furnidata_xml);
+            $("#url_furnidata_json").val(config.url.furnidata_json);
+            $("#url_icon").val(config.url.icon);
+            $("#url_swf").val(config.url.swf);
+            //$("#url_furnidata_xml").val(config.url.nitro);
+            $("#mysql_host").val(config.mysql.host);
+            $("#mysql_port").val(config.mysql.port);
+            $("#mysql_user").val(config.mysql.user);
+            $("#mysql_pass").val(config.mysql.pass);
+            $("#mysql_database").val(config.mysql.database);
+            $("#path_furnidata_json").val(config.path.furnidata_json);
+            $("#path_furnidata_xml").val(config.path.furnidata_xml);
+            $("#path_furni_icon").val(config.path.icon);
+            //$("#path_furni_nitro").val(config.path.nitro);
+            $("#path_furni_swf").val(config.path.swf);
+            $("#sql_catalog_items").val(config.sql.catalog_items);
+            $("#sql_catalog_pages").val(config.sql.catalog_pages);
+            $("#sql_items_base").val(config.sql.items_base);
+            $("#sql_sprite_id").val(config.sql.sprite_id);
+            $("#max_items").val(config.max_items_per_page);
+            $("#get_from").val(config.get_from);
+            $("#debug").val(String(config.debug));
+        });
+
+        $(document).ready(() => {
+            $('[data-toggle="tooltip"]').tooltip();
+            $("nav").hide();
+            $(".cart").hide();
+            $(".room_tab").hide();
+            $(".wall_tab").hide();
+            $(".logs_tab").hide();
+            $(".settings_tab").hide();
+            $(".about_tab").hide();
+            $(".errorscreen").hide();
+            $(".pagebutton").hide();
+            $(".wallpage").hide();
+            ipcRenderer.send("getSettings");
+            ipcRenderer.send("getFurnis");
+        });
+
+        $(".roombutton").on("click", () => {
+            $("textarea").val("");
+            selectedPage = "room"
+            $(".nav-link").removeClass("active");
+            $(".room_tab").show();
+            $(".wall_tab").hide();
+            $(".logs_tab").hide();
+            $(".settings_tab").hide();
+            $(".about_tab").hide();
+            $(".pagebutton").show();
+            $(".wallpage").hide();
+            $(".roompage").show();
+            $(".roombutton").addClass("active");
+        });
+
+        $(".wallbutton").on("click", () => {
+            $("textarea").val("");
+            selectedPage = "wall"
+            $(".nav-link").removeClass("active");
+            $(".room_tab").hide();
+            $(".wall_tab").show();
+            $(".logs_tab").hide();
+            $(".settings_tab").hide();
+            $(".about_tab").hide();
+            $(".pagebutton").show();
+            $(".wallpage").show();
+            $(".roompage").hide();
+            $(".wallbutton").addClass("active");
+        });
+
+        $(".logsbutton").on("click", () => {
+            ipcRenderer.send("getLogs");
+            selectedPage = "logs"
+            $(".nav-link").removeClass("active");
+            $(".room_tab").hide();
+            $(".wall_tab").hide();
+            $(".logs_tab").show();
+            $(".settings_tab").hide();
+            $(".about_tab").hide();
+            $(".pagebutton").hide();
+            $(".logsbutton").addClass("active");
+        });
+
+        $(".settingsbutton").on("click", () => {
+            $("textarea").val("");
+            selectedPage = "settings"
+            $(".nav-link").removeClass("active");
+            $(".room_tab").hide();
+            $(".wall_tab").hide();
+            $(".logs_tab").hide();
+            $(".settings_tab").show();
+            $(".about_tab").hide();
+            $(".pagebutton").hide();
+            $(".settingsbutton").addClass("active");
+        });
+
+        $(".aboutbutton").on("click", () => {
+            $("textarea").val("");
+            selectedPage = "about"
+            $(".nav-link").removeClass("active");
+            $(".room_tab").hide();
+            $(".wall_tab").hide();
+            $(".logs_tab").hide();
+            $(".settings_tab").hide();
+            $(".about_tab").show();
+            $(".pagebutton").hide();
+            $(".aboutbutton").addClass("active");
+        });
+
+        function nextPage() {
+            if (selectedPage == "room") {
+                if (currentPageRoom == maxPagesRoom)
+                    return;
+                currentPageRoom++;
+                $(".roompage").html(`Page ${currentPageRoom} from ${maxPagesRoom}`);
+                $("#room_furnis").html("");
+            } else {
+                if (currentPageWall == maxPagesWall)
+                    return;
+                currentPageWall++;
+                $(".wallpage").html(`Page ${currentPageWall} from ${maxPagesWall}`);
+                $("#wall_furnis").html("");
+            }
+            ipcRenderer.send("getNextPage", selectedPage);
+        }
+
+        function returnPage() {
+            if (selectedPage == "room") {
+                if (currentPageRoom == 1)
+                    return;
+                currentPageRoom--;
+                $(".roompage").html(`Page ${currentPageRoom} from ${maxPagesRoom}`);
+                $("#room_furnis").html("");
+            } else {
+                if (currentPageWall == 1)
+                    return;
+                currentPageWall--;
+                $(".wallpage").html(`Page ${currentPageWall} from ${maxPagesWall}`);
+                $("#wall_furnis").html("");
+            }
+            ipcRenderer.send("getReturnPage", selectedPage);
+        }
+
+        function selectImportPage() {
+            $("#cartModal").modal("hide");
+            $("#importModal").modal("show");
+            $(".import_text").html(`You are importing ${cart.room.length} rooms furnis and ${cart.wall.length} wall furnis`);
+            ipcRenderer.send("getCatalogPages");
+        }
+
+        function startImport() {
+            ipcRenderer.send("startImport", cart, $("#location").val(), $("#newPageName").val(), $("#selected_page").val());
+        }
+
+        ipcRenderer.on("setCatalogPages", (event, pages) => {
+            for (i = 0; i < pages.length; i++) {
+                $("#selected_page").append(`<option value="${pages[i].id}">${pages[i].id} - ${pages[i].caption}</option>`);
+            }
+        });
+
+        $('#location').on('change', function () {
+            if (this.value == "new") {
+                $(".selectPageText").html("Select parent page");
+                $(".pagenameinput").show();
+            } else {
+                $(".selectPageText").html("Select page");
+                $(".pagenameinput").hide();
+            }
+        });
+
+        ipcRenderer.on("showToast", (event, message) => {
+            Snackbar.show({ text: message });
+        });
+
+        ipcRenderer.on("startingImport", (event) => {
+            $("#importModal").modal("hide");
+            $("#importingModal").modal("show");
+        });
+
+        ipcRenderer.on("setImportingAction", (event, one, two, three, classname, revision) => {
+            $(".importingaction1").html(one);
+            $(".importingaction2").html(two);
+            $(".importingaction3").html(three);
+            $(".furnipreview").attr("src", String(configuration.url.icon).replace("%classname%", String(classname).replace("*", "_").replace(".", "_")).replace("%revision%", revision))
+        });
+
+        ipcRenderer.on("setImportingFinish", (e) => {
+            $("#importingModal .modal-body").html(`<h4 class="text-center importingaction1">Finished.<br><br><i class="fas fa-check-circle fa-3x" style="color:green"></i></h4>`);
+        });
+
+        ipcRenderer.on("error", (e, title, desc) => {
+            $(".modal").modal("hide");
+            $(".errortext1").html(title);
+            $(".errortext2").html(desc);
+            $("#errorModal").modal("show");
+        });
+
+    </script>
+</body>
+
+</html>

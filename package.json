@@ -1,0 +1,22 @@
+{
+  "name": "furniimporter",
+  "version": "1.0.0",
+  "description": "Import furniture from any retro",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron ."
+  },
+  "author": "PHBServices",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^0.24.0",
+    "cheerio": "^1.0.0-rc.10",
+    "electron": "^16.0.1",
+    "fs": "^0.0.1-security",
+    "https": "^1.0.0",
+    "mysql": "^2.18.1",
+    "path": "^0.12.7",
+    "xml2js": "^0.4.23"
+  }
+}
