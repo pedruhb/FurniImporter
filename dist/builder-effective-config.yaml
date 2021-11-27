@@ -1,0 +1,6 @@
+directories:
+  output: dist
+  buildResources: build
+productName: FurnitureImporter
+files: []
+electronVersion: 16.0.1

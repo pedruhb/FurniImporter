@@ -1,18 +1,24 @@
 {
   "name": "furniimporter",
   "version": "1.0.0",
-  "description": "Import furniture from any retro",
+  "description": "Import furniture from any Habbo server.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "electron-builder --win",
     "start": "electron ."
   },
-  "author": "PHBServices",
+  "author": "PHB - https://phb.services - https://github.com/pedruhb",
   "license": "ISC",
+  "devDependencies": {
+    "electron": "^16.0.1",
+    "electron-builder": "^22.14.5"
+  },
+  "build": {
+    "productName": "FurnitureImporter"
+  },
   "dependencies": {
     "axios": "^0.24.0",
     "cheerio": "^1.0.0-rc.10",
-    "electron": "^16.0.1",
     "fs": "^0.0.1-security",
     "https": "^1.0.0",
     "mysql": "^2.18.1",

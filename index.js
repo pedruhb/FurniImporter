@@ -22,7 +22,13 @@ if (!existsSync(path.join(userData, 'configuration.json'))) {
     log(`Creating default configuration file in ${path.join(userData, 'configuration.json')}`);
     writeFile(path.join(userData, 'configuration.json'), JSON.stringify(defaultConfig, null, '\t'), function (error) { if (error) { throw error; } });
 } else {
-    configuration = require(path.join(userData, 'configuration.json'))
+    try {
+        configuration = require(path.join(userData, 'configuration.json'))
+    } catch (e) {
+        configuration = defaultConfig
+        log(`Creating default configuration file in ${path.join(userData, 'configuration.json')} because your file is corrupted.`);
+        writeFile(path.join(userData, 'configuration.json'), JSON.stringify(defaultConfig, null, '\t'), function (error) { if (error) { throw error; } });
+    }
 }
 
 var maxItemsPerPage = parseInt(configuration.max_items_per_page);
@@ -133,9 +139,14 @@ const webservice = axios.create({
 
 /* Get furnidata */
 async function loadFurnidata() {
+
     if (configuration.get_from == "xml") {
         log(`Loading xml furnidata from ${configuration.url.furnidata_xml}`);
-        const get = await webservice.get(configuration.url.furnidata_xml);
+        const get = await webservice.get(configuration.url.furnidata_xml).catch(function (error) {
+            win.send("error", `Error loading furnidata.xml`, error.message);
+            win.send("setLoadedError");
+            return;
+        });
         if (get.status != 200 && get.status != 201) {
             log(`HTTP Error ${get.status} while loading furnidata.xml`);
             win.send("error", `HTTP Error ${get.status} while loading furnidata.xml`, `Check the furnidata.xml url`);
@@ -151,7 +162,11 @@ async function loadFurnidata() {
         });
     } else {
         log(`Loading json furnidata from ${configuration.url.furnidata_json}`);
-        const get = await webservice.get(configuration.url.furnidata_json);
+        const get = await webservice.get(configuration.url.furnidata_json).catch(function (error) {
+            win.send("error", `Error loading furnidata.json`, error.message);
+            win.send("setLoadedError");
+            return;
+        });
         if (get.status != 200 && get.status != 201) {
             log(`HTTP Error ${get.status} while loading furnidata.xml`);
             win.send("error", `HTTP Error ${get.status} while loading furnidata.xml`, `Check the furnidata.xml url`);
@@ -230,34 +245,33 @@ function openMySQLConnection() {
 
     mysqlConnection.connect(function (err) {
         if (err) {
-            win.send("error", "MySQL Error!", err.stack);
-            return;
+            win.send("error", "MySQL Error!", err);
+            mysqlConnection = false;
+        } else {
+            mysqlConnection.config.queryFormat = function (query, values) {
+                if (!values) return query;
+                return query.replace(/\:(\w+)/g, function (txt, key) {
+                    if (values.hasOwnProperty(key)) {
+                        return this.escape(values[key]);
+                    }
+                    return txt;
+                }.bind(this));
+            };
+            var nodisconnect = setInterval(() => {
+                mysqlConnection.query("SELECT 1+1", function (error) {
+                    if (error) {
+                        win.send("error", "MySQL Error!", error);
+                        clearInterval(nodisconnect);
+                    }
+                });
+            }, 1000);
         }
     });
-
-    mysqlConnection.config.queryFormat = function (query, values) {
-        if (!values) return query;
-        return query.replace(/\:(\w+)/g, function (txt, key) {
-            if (values.hasOwnProperty(key)) {
-                return this.escape(values[key]);
-            }
-            return txt;
-        }.bind(this));
-    };
-
-    var nodisconnect = setInterval(() => {
-        mysqlConnection.query("SELECT 1+1", function (error) {
-            if (error) {
-                win.send("error", "MySQL Error!", error);
-                clearInterval(nodisconnect);
-            }
-        });
-    }, 1000);
-
 }
 
 ipcMain.on("getCatalogPages", (e) => {
     openMySQLConnection();
+    if (!mysqlConnection) return;
     mysqlConnection.query("SELECT * FROM catalog_pages", function (error, results) {
         if (error) {
             win.send("error", "MySQL Error!", error);
@@ -270,8 +284,8 @@ ipcMain.on("getCatalogPages", (e) => {
 ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
     pageId = 0;
     openMySQLConnection();
+    if (!mysqlConnection) return;
     win.send("startingImport");
-
     /// furnidata check
     if ((String(configuration.path.furnidata_json).length == 0) && String(configuration.path.furnidata_xml).length == 0) {
         win.send("error", "No furnidata found", "You need put the path of your furnidata in settings.");
@@ -305,6 +319,7 @@ ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
         var resultJson = await new Promise(resolve => {
             log(`Reading furnidata.xml => ${String(configuration.path.furnidata_xml)}`);
             readFile(String(configuration.path.furnidata_xml), (err, data) => {
+                e
                 log(`Parsing furnidata.xml`)
                 if (err) {
                     win.send("error", "Invalid furnidata.xml!", `Error parser furnidata.xml => ${err}`);
@@ -368,7 +383,6 @@ ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
 
     /// Catalog page
     if (location == "new") {
-        log(`Creating catalog_page with name "${pagename}".`);
         pageId = await new Promise(resolve => {
             mysqlConnection.query(String(configuration.sql.catalog_pages), { caption: pagename, parentid: selectedpage }, function (error, results) {
                 if (error) {

@@ -381,7 +381,7 @@
                 <br>
                 <div class="modal-body">
                     <h5 class="text-center importingaction1"></h5>
-                    <img class="furnipreview">
+                    <center><img class="furnipreview"></center>
                     <h5 class="text-center importingaction2"></h5>
                     <h5 class="text-center importingaction3"></h5>
                 </div>
@@ -564,6 +564,15 @@
                 $(".wall_tab").show();
         });
 
+        ipcRenderer.on("setLoadedError", (event, msg) => {
+            $("nav").show();
+            $(".loadingscreen").hide();
+            $(".pagebutton").show();
+            $(".settingsbutton").click();
+            $(".roombutton").hide();
+            $(".wallbutton").hide();
+        });
+
         ipcRenderer.on("setLoading", (event) => {
             $("nav").hide();
             $(".loadingscreen").show();
@@ -571,7 +580,8 @@
         });
 
         function resetSettings() {
-            ipcRenderer.on("resetSettings");
+            ipcRenderer.send("resetSettings");
+            Snackbar.show({ text: `Configuration set to default! Restart the app!` });
         }
 
         function saveSettings() {
@@ -774,6 +784,7 @@
         });
 
         ipcRenderer.on("showToast", (event, message) => {
+            console.log(`[LOG] ${message}`);
             Snackbar.show({ text: message });
         });
 
@@ -790,11 +801,10 @@
         });
 
         ipcRenderer.on("setImportingFinish", (e) => {
-            $("#importingModal .modal-body").html(`<h4 class="text-center importingaction1">Finished.<br><br><i class="fas fa-check-circle fa-3x" style="color:green"></i></h4>`);
+            $("#importingModal .modal-body").html(`<h4 class="text-center">Finished.<br><br><i class="fas fa-check-circle fa-3x" style="color:green"></i></h4>`);
         });
 
         ipcRenderer.on("error", (e, title, desc) => {
-            $(".modal").modal("hide");
             $(".errortext1").html(title);
             $(".errortext2").html(desc);
             $("#errorModal").modal("show");
