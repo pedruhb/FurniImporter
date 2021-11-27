@@ -319,7 +319,6 @@ ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
         var resultJson = await new Promise(resolve => {
             log(`Reading furnidata.xml => ${String(configuration.path.furnidata_xml)}`);
             readFile(String(configuration.path.furnidata_xml), (err, data) => {
-                e
                 log(`Parsing furnidata.xml`)
                 if (err) {
                     win.send("error", "Invalid furnidata.xml!", `Error parser furnidata.xml => ${err}`);
