@@ -149,6 +149,10 @@
             <main role="main" class="inner cover room_tab">
                 <div class="type_title">
                     <h1 class="cover-heading" style="margin-top: 20px">Room Items</h1>
+                    <div class="form-group" style="margin-top: 10px">
+                        <input type="text" class="form-control" id="search_room" placeholder="Search..."
+                            style="border-radius: 50px;width: 50%;margin: 0 auto;">
+                    </div>
                 </div>
                 <div class="row" id="room_furnis"></div>
             </main>
@@ -156,6 +160,10 @@
             <main role="main" class="inner cover wall_tab">
                 <div class="type_title">
                     <h1 class="cover-heading" style="margin-top: 20px">Wall Items</h1>
+                    <div class="form-group" style="margin-top: 10px">
+                        <input type="text" class="form-control" id="search_wall" placeholder="Search..."
+                            style="border-radius: 50px;width: 50%;margin: 0 auto;">
+                    </div>
                 </div>
                 <div class="row" id="wall_furnis"></div>
             </main>
@@ -169,41 +177,50 @@
             </main>
 
             <main role="main" class="inner cover settings_tab">
-                <h1 class="cover-heading">Settings</h1>
+                <h1 class="cover-heading" style="margin-top: 20px">Settings</h1>
                 <br>
                 <form>
                     <div class="form-group">
-                        <label>Furnidata.xml URL</label>
+                        <label title="The furnidata.xml url to get furnis" data-toggle="tooltip"
+                            data-placement="top">Furnidata.xml URL</label>
                         <input type="text" class="form-control" id="url_furnidata_xml">
                     </div>
                     <div class="form-group">
-                        <label>Furnidata.json URL</label>
+                        <label title="The furnidata.json url to get furnis" data-toggle="tooltip"
+                            data-placement="top">Furnidata.json URL</label>
                         <input type="text" class="form-control" id="url_furnidata_json">
                     </div>
                     <div class="form-group">
-                        <label>SWF Furni URL</label>
+                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip" data-placement="top">SWF Furni URL</label>
                         <input type="text" class="form-control" id="url_swf">
                     </div>
-
                     <div class="form-group">
-                        <label>Icon Furni URL</label>
+                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip" data-placement="top">Nitro Furni URL</label>
+                        <input type="text" class="form-control" id="url_nitro">
+                    </div>
+                    <div class="form-group">
+                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip" data-placement="top">Icon Furni URL</label>
                         <input type="text" class="form-control" id="url_icon">
                     </div>
                     <hr>
                     <div class="form-group">
-                        <label>Furnidata.xml path</label>
+                        <label title="Local furnidata.xml path to edit and append new items" data-toggle="tooltip" data-placement="top">Furnidata.xml path</label>
                         <input type="text" class="form-control" id="path_furnidata_xml">
                     </div>
                     <div class="form-group">
-                        <label>Furnidata.json path</label>
+                        <label title="Local furnidata.json path to edit and append new items" data-toggle="tooltip" data-placement="top">Furnidata.json path</label>
                         <input type="text" class="form-control" id="path_furnidata_json">
                     </div>
                     <div class="form-group">
-                        <label>Furni Swf Path</label>
+                        <label title="Local path to save downloaded furnis" data-toggle="tooltip" data-placement="top">Furni Swf Path</label>
                         <input type="text" class="form-control" id="path_furni_swf">
                     </div>
                     <div class="form-group">
-                        <label>Furni Icon Path</label>
+                        <label title="Local path to save downloaded furnis" data-toggle="tooltip" data-placement="top">Furni Nitro Path</label>
+                        <input type="text" class="form-control" id="path_furni_nitro">
+                    </div>
+                    <div class="form-group">
+                        <label title="Local path to save downloaded icons" data-toggle="tooltip" data-placement="top">Furni Icon Path</label>
                         <input type="text" class="form-control" id="path_furni_icon">
                     </div>
                     <hr>
@@ -213,7 +230,7 @@
                     </div>
                     <div class="form-group">
                         <label>MySQL Port</label>
-                        <input type="number" class="form-control" id="mysql_port" placeholder="Default: 3306">
+                        <input type="number" class="form-control" id="mysql_port">
                     </div>
                     <div class="form-group">
                         <label>MySQL User</label>
@@ -230,30 +247,51 @@
                     <hr>
                     <div class="form-group">
                         <label>SQL catalog_pages</label>
-                        <input type="text" class="form-control" id="sql_catalog_pages" placeholder="name@example.com">
+                        <input type="text" class="form-control" id="sql_catalog_pages">
                     </div>
                     <div class="form-group">
                         <label>SQL catalog_items</label>
-                        <input type="text" class="form-control" id="sql_catalog_items" placeholder="name@example.com">
+                        <input type="text" class="form-control" id="sql_catalog_items">
                     </div>
                     <div class="form-group">
                         <label>SQL items_base</label>
-                        <input type="text" class="form-control" id="sql_items_base" placeholder="name@example.com">
+                        <input type="text" class="form-control" id="sql_items_base">
                     </div>
                     <div class="form-group">
                         <label>SQL items_base sprite_id update id</label>
-                        <input type="text" class="form-control" id="sql_sprite_id" placeholder="name@example.com">
+                        <input type="text" class="form-control" id="sql_sprite_id">
                     </div>
                     <hr>
                     <div class="form-group">
                         <label>Max items per page</label>
-                        <input type="number" class="form-control" id="max_items" placeholder="Default: 500">
+                        <input type="number" class="form-control" id="max_items">
                     </div>
                     <div class="form-group">
                         <label>Get furnis from</label>
                         <select class="form-control" id="get_from">
                             <option value="xml">Furnidata.xml</option>
                             <option value="json">Furnidata.json</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Download Furni SWF</label>
+                        <select class="form-control" id="download_swf">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Download Furni Nitro</label>
+                        <select class="form-control" id="download_nitro">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Download Furni Icon</label>
+                        <select class="form-control" id="download_icon">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -432,11 +470,14 @@
 
         const removeItem = (items, i) => items.slice(0, i - 1).concat(items.slice(i, items.length));
 
-        ipcRenderer.on("setPagesAmount", (event, room, wall) => {
-            maxPagesRoom = room;
-            maxPagesWall = wall;
-            $(".roompage").html(`Page 1 from ${maxPagesRoom}`);
-            $(".wallpage").html(`Page 1 from ${maxPagesWall}`);
+        ipcRenderer.on("setRoomPagesAmount", (event, pages) => {
+            maxPagesRoom = pages;
+            $(".roompage").html(`Page ${currentPageRoom} from ${maxPagesRoom}`);
+        });
+
+        ipcRenderer.on("setWallPagesAmount", (event, pages) => {
+            maxPagesWall = pages;
+            $(".wallpage").html(`Page ${currentPageWall} from ${maxPagesWall}`);
         });
 
         ipcRenderer.on("critical_error", (event, title, desc) => {
@@ -589,7 +630,7 @@
             configuration.url.furnidata_json = $("#url_furnidata_json").val();
             configuration.url.icon = $("#url_icon").val();
             configuration.url.swf = $("#url_swf").val();
-            //configuration.url.nitro = $("#url_swf").val();
+            configuration.url.nitro = $("#url_nitro").val();
             configuration.mysql.host = $("#mysql_host").val();
             configuration.mysql.port = $("#mysql_port").val();
             configuration.mysql.user = $("#mysql_user").val();
@@ -598,7 +639,7 @@
             configuration.path.furnidata_json = $("#path_furnidata_json").val();
             configuration.path.furnidata_xml = $("#path_furnidata_xml").val();
             configuration.path.icon = $("#path_furni_icon").val();
-            //configuration.path.nitro = $("#path_furni_nitro").val();
+            configuration.path.nitro = $("#path_furni_nitro").val();
             configuration.path.swf = $("#path_furni_swf").val();
             configuration.sql.catalog_items = $("#sql_catalog_items").val();
             configuration.sql.catalog_pages = $("#sql_catalog_pages").val();
@@ -607,6 +648,9 @@
             configuration.max_items_per_page = $("#max_items").val();
             configuration.get_from = $("#get_from").val();
             configuration.debug = ($("#debug").val() === "true");
+            configuration.download_swf = ($("#download_swf").val() === "true");
+            configuration.download_nitro = ($("#download_nitro").val() === "true");
+            configuration.download_icon = ($("#download_icon").val() === "true");
             ipcRenderer.send("saveSettings", configuration);
             Snackbar.show({ text: `Configuration saved! Restart the app!` });
         }
@@ -617,7 +661,7 @@
             $("#url_furnidata_json").val(config.url.furnidata_json);
             $("#url_icon").val(config.url.icon);
             $("#url_swf").val(config.url.swf);
-            //$("#url_furnidata_xml").val(config.url.nitro);
+            $("#url_nitro").val(config.url.nitro);
             $("#mysql_host").val(config.mysql.host);
             $("#mysql_port").val(config.mysql.port);
             $("#mysql_user").val(config.mysql.user);
@@ -626,7 +670,7 @@
             $("#path_furnidata_json").val(config.path.furnidata_json);
             $("#path_furnidata_xml").val(config.path.furnidata_xml);
             $("#path_furni_icon").val(config.path.icon);
-            //$("#path_furni_nitro").val(config.path.nitro);
+            $("#path_furni_nitro").val(config.path.nitro);
             $("#path_furni_swf").val(config.path.swf);
             $("#sql_catalog_items").val(config.sql.catalog_items);
             $("#sql_catalog_pages").val(config.sql.catalog_pages);
@@ -635,6 +679,9 @@
             $("#max_items").val(config.max_items_per_page);
             $("#get_from").val(config.get_from);
             $("#debug").val(String(config.debug));
+            $("#download_swf").val(String(config.download_swf));
+            $("#download_nitro").val(String(config.download_nitro));
+            $("#download_icon").val(String(config.download_icon));
         });
 
         $(document).ready(() => {
@@ -723,37 +770,43 @@
         });
 
         function nextPage() {
+            $(".tooltip").tooltip("hide");
             if (selectedPage == "room") {
                 if (currentPageRoom == maxPagesRoom)
                     return;
                 currentPageRoom++;
                 $(".roompage").html(`Page ${currentPageRoom} from ${maxPagesRoom}`);
                 $("#room_furnis").html("");
+                filter = $("#search_room").val();
             } else {
                 if (currentPageWall == maxPagesWall)
                     return;
                 currentPageWall++;
                 $(".wallpage").html(`Page ${currentPageWall} from ${maxPagesWall}`);
                 $("#wall_furnis").html("");
+                filter = $("#search_wall").val();
             }
-            ipcRenderer.send("getNextPage", selectedPage);
+            ipcRenderer.send("getNextPage", selectedPage, filter);
         }
 
         function returnPage() {
+            $(".tooltip").tooltip("hide");
             if (selectedPage == "room") {
                 if (currentPageRoom == 1)
                     return;
                 currentPageRoom--;
                 $(".roompage").html(`Page ${currentPageRoom} from ${maxPagesRoom}`);
                 $("#room_furnis").html("");
+                filter = $("#search_room").val();
             } else {
                 if (currentPageWall == 1)
                     return;
                 currentPageWall--;
                 $(".wallpage").html(`Page ${currentPageWall} from ${maxPagesWall}`);
                 $("#wall_furnis").html("");
+                filter = $("#search_wall").val();
             }
-            ipcRenderer.send("getReturnPage", selectedPage);
+            ipcRenderer.send("getReturnPage", selectedPage, filter);
         }
 
         function selectImportPage() {
@@ -810,6 +863,17 @@
             $("#errorModal").modal("show");
         });
 
+        $("#search_room").on("change", () => {
+            $("#room_furnis").html("");
+            currentPageRoom = 1;
+            ipcRenderer.send("loadItems", selectedPage, $("#search_room").val());
+        });
+
+        $("#search_wall").on("change", () => {
+            $("#wall_furnis").html("");
+            currentPageWall = 1;
+            ipcRenderer.send("loadItems", selectedPage, $("#search_wall").val());
+        });
     </script>
 </body>
 

@@ -10,7 +10,7 @@ const mysql = require("mysql");
 const { load } = require('cheerio');
 const date = new Date();
 const logFile = path.join(userData, "logs", `LOG-${date.getDay()}-${date.getMonth()}-${date.getFullYear()}.txt`);
-const defaultConfig = { debug: false, max_items_per_page: 200, get_from: "xml", url: { furnidata_xml: "https://www.habbo.com/gamedata/furnidata_xml/1", furnidata_json: "https://www.habbo.com/gamedata/furnidata_json/1", swf: "https://images.habbogroup.com/dcr/hof_furni/%revision%/%classname%.swf", nitro: "soon", icon: "https://images.habbogroup.com/dcr/hof_furni/%revision%/%classname%_icon.png" }, path: { furnidata_xml: "C:/xampp/htdocs/hubbiz.biz/public/swf/gamedata/furnidata.xml", furnidata_json: "C:/xampp/htdocs/hubbiz.biz/public/nitro/gamedata/json/FurnitureData.json", swf: "C:/xampp/htdocs/hubbiz.biz/public/swf/dcr/hof_furni/", nitro: "", icon: "C:/xampp/htdocs/hubbiz.biz/public/swf/dcr/hof_furni/" }, mysql: { host: "localhost", port: "3306", user: "root", pass: "", database: "arcturus" }, sql: { catalog_pages: "INSERT INTO `catalog_pages` (`parent_id`, `caption`) VALUES (:parentid, :caption);", catalog_items: "INSERT INTO `catalog_items` (`item_ids`, `page_id`, `catalog_name`) VALUES (:itemid, :pageid, :name);", items_base: "INSERT INTO `items_base` (`sprite_id`, `public_name`, `item_name`, `type`, `width`, `length`, `allow_stack`, `allow_sit`, `allow_lay`) VALUES ('0', :name, :classname, :type, :x, :y, :allow_stack, :allow_sit, :allow_lay);", sprite_id: "UPDATE items_base SET sprite_id = :id WHERE id = :id" } };
+const defaultConfig = { debug: false, max_items_per_page: 200, get_from: "json", download_swf: true, download_nitro: true, download_icon: true, url: { furnidata_xml: "https://www.habbo.com/gamedata/furnidata_xml/1", furnidata_json: "https://assets.habbocity.me/gamedata/json/FurnitureData.json", swf: "https://www.habbocity.me/swfs/dcr/hof_furni/%classname%.swf", nitro: "https://assets.habbocity.me/furniture/%classname%.nitro", icon: "https://www.habbocity.me/swfs/dcr/hof_furni/icons2/%classname%_icon.png" }, path: { furnidata_xml: "C:/xampp/htdocs/hubbiz.biz/public/swf/gamedata/furnidata.xml", furnidata_json: "C:/xampp/htdocs/hubbiz.biz/public/nitro/gamedata/json/FurnitureData.json", swf: "C:/xampp/htdocs/hubbiz.biz/public/swf/dcr/hof_furni/", nitro: "C:/xampp/htdocs/hubbiz.biz/public/nitro/furniture/", icon: "C:/xampp/htdocs/hubbiz.biz/public/swf/dcr/hof_furni/" }, mysql: { host: "localhost", port: "3306", user: "root", pass: "", database: "arcturus" }, sql: { catalog_pages: "INSERT INTO `catalog_pages` (`parent_id`, `caption`) VALUES (:parentid, :caption);", catalog_items: "INSERT INTO `catalog_items` (`item_ids`, `page_id`, `catalog_name`) VALUES (:itemid, :pageid, :name);", items_base: "INSERT INTO `items_base` (`sprite_id`, `public_name`, `item_name`, `type`, `width`, `length`, `allow_stack`, `allow_sit`, `allow_lay`) VALUES ('0', :name, :classname, :type, :x, :y, :allow_stack, :allow_sit, :allow_lay);", sprite_id: "UPDATE items_base SET sprite_id = :id WHERE id = :id" } };
 
 var furnitureData = furnidataJson = configuration = {};
 
@@ -174,21 +174,62 @@ async function loadFurnidata() {
         }
         furnidataJson = get.data;
     }
-
-    win.send("setPagesAmount", Math.ceil(furnidataJson.roomitemtypes.furnitype.length / maxItemsPerPage), Math.ceil(furnidataJson.wallitemtypes.furnitype.length / maxItemsPerPage));
+    win.send("setRoomPagesAmount", Math.ceil(furnidataJson.roomitemtypes.furnitype.length / maxItemsPerPage));
+    win.send("setWallPagesAmount", Math.ceil(furnidataJson.wallitemtypes.furnitype.length / maxItemsPerPage));
     log(`Loaded ${furnidataJson.roomitemtypes.furnitype.length} room items and ${furnidataJson.wallitemtypes.furnitype.length} wall items`);
-    await loadItems(furnidataJson.roomitemtypes, 0, maxIndexRoom, "addRoomItem");
-    await loadItems(furnidataJson.wallitemtypes, 0, maxIndexRoom, "addWallItem");
+    await loadItems(furnidataJson.roomitemtypes, 0, maxIndexRoom, "addRoomItem", "");
+    await loadItems(furnidataJson.wallitemtypes, 0, maxIndexRoom, "addWallItem", "");
     win.send("setLoaded");
 }
 
 /* Load items */
-async function loadItems(furnitypes, index_start, index_stop, callname) {
-    if (index_stop > furnitypes.furnitype.length)
-        index_stop = furnitypes.furnitype.length;
-    for (var i = index_start; i < index_stop; i++) {
-        await win.send(callname, furnitypes.furnitype[i]);
+ipcMain.on("loadItems", async (e, page, filter) => {
+    if (filter.length == 0) {
+        if (page == "room") {
+            await loadItems(furnidataJson.roomitemtypes, 0, maxItemsPerPage, "addRoomItem", "");
+            win.send("setRoomPagesAmount", Math.ceil(furnidataJson.roomitemtypes.furnitype.length / maxItemsPerPage));
+        } else {
+            await loadItems(furnidataJson.wallitemtypes, 0, maxItemsPerPage, "addWallItem", "");
+            win.send("setWallPagesAmount", Math.ceil(furnidataJson.wallitemtypes.furnitype.length / maxItemsPerPage));
+        }
+    } else {
+        if (page == "room") {
+            await loadItems(furnidataJson.roomitemtypes, 0, maxItemsPerPage, "addRoomItem", filter);
+            win.send("setRoomPagesAmount", Math.ceil(getItemsWithFilter(furnidataJson.roomitemtypes, filter).length / maxItemsPerPage));
+        } else {
+            await loadItems(furnidataJson.wallitemtypes, 0, maxItemsPerPage, "addWallItem", filter);
+            win.send("setWallPagesAmount", Math.ceil(getItemsWithFilter(furnidataJson.wallitemtypes, filter).length / maxItemsPerPage));
+        }
     }
+});
+
+async function loadItems(furnitypes, index_start, index_stop, callname, filter) {
+    if (filter.length == 0) {
+        if (index_stop > furnitypes.furnitype.length)
+            index_stop = furnitypes.furnitype.length;
+        for (var i = index_start; i < index_stop; i++) {
+            if (furnitypes.furnitype[i]) {
+                await win.send(callname, furnitypes.furnitype[i]);
+            }
+        }
+    } else {
+        var items = getItemsWithFilter(furnitypes, filter);
+        for (var i = index_start; i < index_stop; i++) {
+            if (items[i]) {
+                await win.send(callname, items[i]);
+            }
+        }
+    }
+}
+
+function getItemsWithFilter(furnitypes, filter) {
+    var items = [];
+    for (var i = 0; i < furnitypes.furnitype.length; i++) {
+        if (String(furnitypes.furnitype[i].classname).toLowerCase().includes(String(filter).toLowerCase())) {
+            items.push(furnitypes.furnitype[i]);
+        }
+    }
+    return items;
 }
 
 ipcMain.on("getFurnis", (e) => {
@@ -196,23 +237,23 @@ ipcMain.on("getFurnis", (e) => {
 });
 
 /* Pages System */
-ipcMain.on("getNextPage", (e, type) => {
+ipcMain.on("getNextPage", (e, type, filter) => {
     if (type == "room") {
         minIndexRoom = maxIndexRoom;
         maxIndexRoom = maxIndexRoom + maxItemsPerPage;
         if (minIndexRoom < 0)
             minIndexRoom = 0;
-        loadItems(furnidataJson.roomitemtypes, minIndexRoom, maxIndexRoom, "addRoomItem");
+        loadItems(furnidataJson.roomitemtypes, minIndexRoom, maxIndexRoom, "addRoomItem", filter);
     } else {
         minIndexWall = maxIndexWall;
         maxIndexWall = maxIndexWall + maxItemsPerPage;
         if (minIndexWall < 0)
             minIndexWall = 0;
-        loadItems(furnidataJson.wallitemtypes, minIndexWall, maxIndexWall, "addWallItem");
+        loadItems(furnidataJson.wallitemtypes, minIndexWall, maxIndexWall, "addWallItem", filter);
     }
 });
 
-ipcMain.on("getReturnPage", (e, type) => {
+ipcMain.on("getReturnPage", (e, type, filter) => {
     if (type == "room") {
         maxIndexRoom = minIndexRoom;
         minIndexRoom = minIndexRoom - maxItemsPerPage;
@@ -220,7 +261,7 @@ ipcMain.on("getReturnPage", (e, type) => {
             minIndexRoom = 0;
         if (maxIndexRoom < maxItemsPerPage)
             maxIndexRoom = maxItemsPerPage;
-        loadItems(furnidataJson.roomitemtypes, minIndexRoom, maxIndexRoom, "addRoomItem");
+        loadItems(furnidataJson.roomitemtypes, minIndexRoom, maxIndexRoom, "addRoomItem", filter);
     } else {
         maxIndexWall = minIndexWall;
         minIndexWall = minIndexWall - maxItemsPerPage;
@@ -228,7 +269,7 @@ ipcMain.on("getReturnPage", (e, type) => {
             minIndexWall = 0;
         if (maxIndexWall < maxItemsPerPage)
             maxIndexWall = maxItemsPerPage;
-        loadItems(furnidataJson.wallitemtypes, minIndexWall, maxIndexWall, "addWallItem");
+        loadItems(furnidataJson.wallitemtypes, minIndexWall, maxIndexWall, "addWallItem", filter);
     }
 });
 
@@ -348,35 +389,60 @@ ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
             items = cart.wall;
 
         for (i = 0; i < items.length; i++) {
-            e.reply("setImportingAction", "Downloading furni", items[i].classname, `${i + 1} for ${items.length}`, items[i].classname, items[i].revision);
-            /// SWF
-            console.log(`Downloading swf ${String(configuration.url.swf).replace("%classname%", String(items[i].classname).split("*")[0]).replace("%revision%", items[i].revision)} => ${path.join(configuration.path.swf, String(items[i].classname).split("*")[0] + ".swf")}`)
-            log(`Downloading ${String(items[i].classname).split("*")[0]}.swf`);
-            await axios({
-                method: "get",
-                url: String(configuration.url.swf).replace("%classname%", String(items[i].classname).split("*")[0]).replace("%revision%", items[i].revision),
-                responseType: "stream"
-            }).then(function (response) {
-                response.data.pipe(createWriteStream(path.join(configuration.path.swf, String(items[i].classname).split("*")[0] + ".swf")));
-            }).catch(
-                function (error) {
-                    log(`Download error: ${error}`);
-                }
-            );
-            /// Icon
-            console.log(`Downloading icon ${String(configuration.url.icon).replace("%classname%", String(items[i].classname).replace("*", "_")).replace("%revision%", items[i].revision)} => ${path.join(configuration.path.icon, String(items[i].classname).replace("*", "_") + "_icon.png")}`)
-            log(`Downloading ${String(items[i].classname).replace("*", "_")}_icon.png`);
-            await axios({
-                method: "get",
-                url: String(configuration.url.icon).replace("%classname%", String(items[i].classname).replace("*", "_")).replace("%revision%", items[i].revision),
-                responseType: "stream"
-            }).then(function (response) {
-                response.data.pipe(createWriteStream(path.join(configuration.path.icon, String(items[i].classname).replace("*", "_") + "_icon.png")));
-            }).catch(
-                function (error) {
-                    log(`Download error: ${error}`);
-                }
-            );
+
+            if (configuration.download_swf) {
+                e.reply("setImportingAction", "Downloading .swf", items[i].classname, `${i + 1} for ${items.length}`, items[i].classname, items[i].revision);
+                /// SWF
+                console.log(`Downloading swf ${String(configuration.url.swf).replace("%classname%", String(items[i].classname).split("*")[0]).replace("%revision%", items[i].revision)} => ${path.join(configuration.path.swf, String(items[i].classname).split("*")[0] + ".swf")}`)
+                log(`Downloading ${String(items[i].classname).split("*")[0]}.swf`);
+                await axios({
+                    method: "get",
+                    url: String(configuration.url.swf).replace("%classname%", String(items[i].classname).split("*")[0]).replace("%revision%", items[i].revision),
+                    responseType: "stream"
+                }).then(function (response) {
+                    response.data.pipe(createWriteStream(path.join(configuration.path.swf, String(items[i].classname).split("*")[0] + ".swf")));
+                }).catch(
+                    function (error) {
+                        log(`Download error: ${error}`);
+                    }
+                );
+            }
+
+            if (configuration.download_nitro) {
+                e.reply("setImportingAction", "Downloading .nitro", items[i].classname, `${i + 1} for ${items.length}`, items[i].classname, items[i].revision);
+                /// NITRO
+                console.log(`Downloading nitro ${String(configuration.url.nitro).replace("%classname%", String(items[i].classname).split("*")[0]).replace("%revision%", items[i].revision)} => ${path.join(configuration.path.swf, String(items[i].classname).split("*")[0] + ".swf")}`)
+                log(`Downloading ${String(items[i].classname).split("*")[0]}.nitro`);
+                await axios({
+                    method: "get",
+                    url: String(configuration.url.nitro).replace("%classname%", String(items[i].classname).split("*")[0]).replace("%revision%", items[i].revision),
+                    responseType: "stream"
+                }).then(function (response) {
+                    response.data.pipe(createWriteStream(path.join(configuration.path.nitro, String(items[i].classname).split("*")[0] + ".nitro")));
+                }).catch(
+                    function (error) {
+                        log(`Download error: ${error}`);
+                    }
+                );
+            }
+
+            if (configuration.download_icon) {
+                /// Icon
+                console.log(`Downloading icon ${String(configuration.url.icon).replace("%classname%", String(items[i].classname).replace("*", "_")).replace("%revision%", items[i].revision)} => ${path.join(configuration.path.icon, String(items[i].classname).replace("*", "_") + "_icon.png")}`)
+                log(`Downloading ${String(items[i].classname).replace("*", "_")}_icon.png`);
+                await axios({
+                    method: "get",
+                    url: String(configuration.url.icon).replace("%classname%", String(items[i].classname).replace("*", "_")).replace("%revision%", items[i].revision),
+                    responseType: "stream"
+                }).then(function (response) {
+                    response.data.pipe(createWriteStream(path.join(configuration.path.icon, String(items[i].classname).replace("*", "_") + "_icon.png")));
+                }).catch(
+                    function (error) {
+                        log(`Download error: ${error}`);
+                    }
+                );
+            }
+
         }
     }
 
@@ -508,8 +574,8 @@ ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
     }
 
     /// save furnidata.xml
-    log(`Saving furnidata.xml`);
     if (String(configuration.path.furnidata_xml).length > 0) {
+        log(`Saving furnidata.xml`);
         writeFile(String(configuration.path.furnidata_xml), $furnidata.xml(), (err) => {
             if (err) {
                 win.send("error", `Erro saving furnidata.xml`, err);
@@ -519,8 +585,8 @@ ipcMain.on("startImport", async (e, cart, location, pagename, selectedpage) => {
     }
 
     /// save furnidata.json
-    log(`Saving furnidata.json`);
     if (String(configuration.path.furnidata_json).length > 0) {
+        log(`Saving furnidata.json`);
         writeFile(configuration.path.furnidata_json, JSON.stringify(furnitureData), (err) => {
             if (err) {
                 win.send("error", `Erro saving furnidata.json`, err);
