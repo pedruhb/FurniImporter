@@ -1,8 +1,8 @@
 version: 1.0.0
 files:
   - url: FurnitureImporter-Setup-1.0.0.exe
-    sha512: kubHLZP0KUQv7iAwhyFV2AIWyDa2Vdr1gEgOUuQaCX6nMUNE4jKaz2Q5bjB2sWeG8K3hgppHBodI2FlBpDDlxw==
-    size: 63439110
+    sha512: llm4iM3hF+VUdgfBRhd+jeMBo9OtegQ6Pol8TsE+IAGErFNWan8vLhfmAvXcCQ4EmJisQ1jOn/K5mlHOrTA5BA==
+    size: 63438175
 path: FurnitureImporter-Setup-1.0.0.exe
-sha512: kubHLZP0KUQv7iAwhyFV2AIWyDa2Vdr1gEgOUuQaCX6nMUNE4jKaz2Q5bjB2sWeG8K3hgppHBodI2FlBpDDlxw==
-releaseDate: '2021-11-28T04:48:20.311Z'
+sha512: llm4iM3hF+VUdgfBRhd+jeMBo9OtegQ6Pol8TsE+IAGErFNWan8vLhfmAvXcCQ4EmJisQ1jOn/K5mlHOrTA5BA==
+releaseDate: '2021-11-29T00:25:36.424Z'

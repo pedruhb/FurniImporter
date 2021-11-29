@@ -864,12 +864,14 @@
         });
 
         $("#search_room").on("change", () => {
+            $(".tooltip").tooltip("hide");
             $("#room_furnis").html("");
             currentPageRoom = 1;
             ipcRenderer.send("loadItems", selectedPage, $("#search_room").val());
         });
 
         $("#search_wall").on("change", () => {
+            $(".tooltip").tooltip("hide");
             $("#wall_furnis").html("");
             currentPageWall = 1;
             ipcRenderer.send("loadItems", selectedPage, $("#search_wall").val());
