@@ -153,6 +153,7 @@
                         <input type="text" class="form-control" id="search_room" placeholder="Search..."
                             style="border-radius: 50px;width: 50%;margin: 0 auto;">
                     </div>
+                    <p onclick="selectAllRoom()" style="cursor:pointer">Select All</p>
                 </div>
                 <div class="row" id="room_furnis"></div>
             </main>
@@ -164,6 +165,7 @@
                         <input type="text" class="form-control" id="search_wall" placeholder="Search..."
                             style="border-radius: 50px;width: 50%;margin: 0 auto;">
                     </div>
+                    <p onclick="selectAllWall()" style="cursor:pointer">Select All</p>
                 </div>
                 <div class="row" id="wall_furnis"></div>
             </main>
@@ -191,36 +193,44 @@
                         <input type="text" class="form-control" id="url_furnidata_json">
                     </div>
                     <div class="form-group">
-                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip" data-placement="top">SWF Furni URL</label>
+                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip"
+                            data-placement="top">SWF Furni URL</label>
                         <input type="text" class="form-control" id="url_swf">
                     </div>
                     <div class="form-group">
-                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip" data-placement="top">Nitro Furni URL</label>
+                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip"
+                            data-placement="top">Nitro Furni URL</label>
                         <input type="text" class="form-control" id="url_nitro">
                     </div>
                     <div class="form-group">
-                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip" data-placement="top">Icon Furni URL</label>
+                        <label title="You can use %revision% and %classname% in url." data-toggle="tooltip"
+                            data-placement="top">Icon Furni URL</label>
                         <input type="text" class="form-control" id="url_icon">
                     </div>
                     <hr>
                     <div class="form-group">
-                        <label title="Local furnidata.xml path to edit and append new items" data-toggle="tooltip" data-placement="top">Furnidata.xml path</label>
+                        <label title="Local furnidata.xml path to edit and append new items" data-toggle="tooltip"
+                            data-placement="top">Furnidata.xml path</label>
                         <input type="text" class="form-control" id="path_furnidata_xml">
                     </div>
                     <div class="form-group">
-                        <label title="Local furnidata.json path to edit and append new items" data-toggle="tooltip" data-placement="top">Furnidata.json path</label>
+                        <label title="Local furnidata.json path to edit and append new items" data-toggle="tooltip"
+                            data-placement="top">Furnidata.json path</label>
                         <input type="text" class="form-control" id="path_furnidata_json">
                     </div>
                     <div class="form-group">
-                        <label title="Local path to save downloaded furnis" data-toggle="tooltip" data-placement="top">Furni Swf Path</label>
+                        <label title="Local path to save downloaded furnis" data-toggle="tooltip"
+                            data-placement="top">Furni Swf Path</label>
                         <input type="text" class="form-control" id="path_furni_swf">
                     </div>
                     <div class="form-group">
-                        <label title="Local path to save downloaded furnis" data-toggle="tooltip" data-placement="top">Furni Nitro Path</label>
+                        <label title="Local path to save downloaded furnis" data-toggle="tooltip"
+                            data-placement="top">Furni Nitro Path</label>
                         <input type="text" class="form-control" id="path_furni_nitro">
                     </div>
                     <div class="form-group">
-                        <label title="Local path to save downloaded icons" data-toggle="tooltip" data-placement="top">Furni Icon Path</label>
+                        <label title="Local path to save downloaded icons" data-toggle="tooltip"
+                            data-placement="top">Furni Icon Path</label>
                         <input type="text" class="form-control" id="path_furni_icon">
                     </div>
                     <hr>
@@ -486,7 +496,7 @@
         });
 
         ipcRenderer.on("addRoomItem", (event, item) => {
-            div = $('<div>').prop({ className: 'col-1 furni', title: item.classname });
+            div = $('<div>').prop({ className: 'col-1 roomitem furni', title: item.classname });
             div.attr('data-toggle', 'tooltip');
             div.attr('data-placement', 'top');
             div.html($("<img>").prop({ src: String(configuration.url.icon).replace("%classname%", String(item.classname).replace("*", "_").replace(".", "_")).replace("%revision%", item.revision) }))
@@ -504,7 +514,7 @@
         });
 
         ipcRenderer.on("addWallItem", (event, item) => {
-            div = $('<div>').prop({ className: 'col-1 furni', title: item.classname });
+            div = $('<div>').prop({ className: 'col-1 wallitem furni', title: item.classname });
             div.attr('data-toggle', 'tooltip');
             div.attr('data-placement', 'top');
             div.html($("<img>").prop({ src: String(configuration.url.icon).replace("%classname%", String(item.classname).replace("*", "_").replace(".", "_")).replace("%revision%", item.revision) }))
@@ -876,6 +886,14 @@
             currentPageWall = 1;
             ipcRenderer.send("loadItems", selectedPage, $("#search_wall").val());
         });
+
+        function selectAllRoom() {
+            $(".roomitem:visible").click();
+        }
+
+        function selectAllWall() {
+            $(".wallitem:visible").click();
+        }
     </script>
 </body>
 
