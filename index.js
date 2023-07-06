@@ -51,11 +51,14 @@ ipcMain.on("saveSettings", (e, settings) => {
 
 /* Log's */
 if (!existsSync(path.join(userData, 'logs'))) {
+
     mkdir(path.join(userData, 'logs'), function (err) {
         if (err) {
             throw err;
         }
     });
+
+    writeFile(logFile, "", function (error) { if (error) { throw error; } });
 }
 
 function log(message) {
