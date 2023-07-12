@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
+let cloudflareScraper
 const axios = require("axios");
 const parseString = require('xml2js').parseString;
 const userData = app.getPath('userData');
@@ -39,6 +40,31 @@ ipcMain.on("resetSettings", (e) => {
     writeFile(path.join(userData, 'configuration.json'), JSON.stringify(defaultConfig, null, '\t'), function (error) { if (error) { throw error; } });
     e.reply("setSettings", defaultConfig);
 });
+
+
+
+(async () => {
+    cloudflareScraper = await import("cloudflare-scraper");
+})();
+
+async function loadUrlCFScraper(url) {
+    try {
+        const response = await cloudflareScraper.default.get(url, {
+            timeout: {
+                lookup: 10000,
+                connect: 5000,
+                secureConnect: 5000,
+                socket: 100000,
+                send: 1000000,
+                response: 1000000
+            }
+        });
+        return response.body;
+    } catch (error) {
+        console.log("Cloudflare Scraper", error);
+        return false;
+    }
+}
 
 ipcMain.on("getSettings", (e) => {
     e.reply("setSettings", configuration);
@@ -165,17 +191,37 @@ async function loadFurnidata() {
         });
     } else {
         log(`Loading json furnidata from ${configuration.url.furnidata_json}`);
+
+        let furnijsonerror = false;
         const get = await webservice.get(configuration.url.furnidata_json).catch(function (error) {
-            win.send("error", `Error loading furnidata.json`, error.message);
-            win.send("setLoadedError");
-            return;
+            //win.send("error", `Error loading furnidata.json`, error.message);
+            //win.send("setLoadedError");
+            furnijsonerror = true;
         });
-        if (get.status != 200 && get.status != 201) {
+
+        /*if (get.status != 200 && get.status != 201) {
             log(`HTTP Error ${get.status} while loading furnidata.xml`);
             win.send("error", `HTTP Error ${get.status} while loading furnidata.xml`, `Check the furnidata.xml url`);
             return false;
+        }*/
+
+        if (!furnijsonerror) furnidataJson = get.data;
+
+
+        if (furnijsonerror) {
+
+            console.log("Error getting furnidata.json, trying to load it from the new method...")
+
+            let newMethodScrap = await loadUrlCFScraper(configuration.url.furnidata_json);
+
+            if (!newMethodScrap) {
+                win.send("error", `Error loading furnidata.json`);
+                win.send("setLoadedError");
+                return false;
+            }
+
+            furnidataJson = JSON.parse(newMethodScrap);
         }
-        furnidataJson = get.data;
     }
     win.send("setRoomPagesAmount", Math.ceil(furnidataJson.roomitemtypes.furnitype.length / maxItemsPerPage));
     win.send("setWallPagesAmount", Math.ceil(furnidataJson.wallitemtypes.furnitype.length / maxItemsPerPage));
