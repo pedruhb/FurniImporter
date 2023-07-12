@@ -19,7 +19,6 @@
   "dependencies": {
     "axios": "^0.24.0",
     "cheerio": "^1.0.0-rc.10",
-    "cloudflare-scraper": "^2.0.0",
     "fs": "^0.0.1-security",
     "https": "^1.0.0",
     "mysql": "^2.18.1",
